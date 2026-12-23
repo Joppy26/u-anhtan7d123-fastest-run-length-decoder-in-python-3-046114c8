@@ -10,9 +10,14 @@ CPU time. The program avoids regular expressions entirely, since loading
 that module costs more than the decode itself. Two C-level
 `bytes.translate` passes separate the input: one deletes the digits and
 maps each letter to an index, the other turns letters into spaces so
-`split()` yields the counts for `map(int)` to parse. A list comprehension
-repeats each letter its count of times, one `join` builds the answer, and
-raw `os` calls handle the file reading and writing.
+`split()` yields the count strings. On large inputs those strings go
+through a dict preloaded with the one-digit counts (multi-digit counts
+are parsed once and cached), and runs of up to 15 copies of each letter
+are prebuilt, so the list comprehension mostly does lookups instead of
+an `int` parse and a bytes multiplication per pair. Small inputs skip
+both caches and use `map(int)` plus direct multiplication. One `join`
+builds the answer, and raw `os` calls handle the file reading and
+writing.
 
 ## Run
 
